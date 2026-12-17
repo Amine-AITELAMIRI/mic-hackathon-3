@@ -1,4 +1,4 @@
-"""The title card, scenes 1 and 3 to 7, and the closing card of the video. Scene 2 is in video_scene2.py.
+"""The title card, scenes 1 and 3 to 7, the AI agent and the closing card of the video. Scene 2 is in video_scene2.py.
 
     pip install -r scripts/requirements-video.txt
     python scripts/video_scenes.py results/video                          # one silent film per scene, 1920 x 1080
@@ -8,7 +8,8 @@
 
 Every number on screen is read from results/*.csv or comes from a replay; the two that no file holds are in
 WITHOUT_REPEAT and the README. All times are seconds of docs/voiceover-preview.m4a. If the voice is recorded again,
-change the times in SCENES at the end of this file.
+change the times in SCENES at the end of this file. The agent scene was added later and has its own recording: its times
+count from its own start, and --joined leaves it out.
 """
 import argparse
 import csv
@@ -23,7 +24,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
+import agent_microscope
+import agent_report
 import novelty
+import regions_and_new_kinds
 import transfer
 import transfer_benchmark
 import video_scene2
@@ -36,6 +40,7 @@ LINK = "github.com/en-shuo-zhang/mic-hackathon-3"
 WITHOUT_REPEAT = {"thrown_before": 180, "caught_before": 1041}  # the same 400 scans without "measure again" (README)
 PALE, MIDDLE = "#c9d8de", "#8199a6"  # bars that are not the point; bars we compare with
 RED = novelty.MARKS["artifact"][1]
+AGENT_SCAN = 28  # healthy tip, six artifacts; in 11 of the 12 scans like this the agent threw away exactly the artifacts
 MAP = dict(cmap="viridis", vmin=-12, vmax=-9.8)  # log10 of the current in A, as in results/summary-maps.png
 
 
@@ -62,6 +67,7 @@ def numbers():
     pick = lambda gain, method: [row for row in step if float(row["gain"]) == gain and row["method"] == method]
     pto = {method: [row for row in rows_of("transfer.csv") if row["dataset"] in transfer_benchmark.PTO and row["method"] == method]
            for method in ("original", "cyclic")}
+    agent, rules = (agent_report.pick(rows_of("agent.csv"), who, agent_report.NEW) for who in agent_report.NAMES)
     return {
         "caught": total(at[3.0], "caught"), "added": added, "thrown": total(at[3.0], "false_alarms"),
         "normal": 50 * len(at[3.0]) - added, **WITHOUT_REPEAT,
@@ -77,6 +83,8 @@ def numbers():
         "stopped": sum(bool(row["stop"]) for row in pick(0.1, "adaptive")),
         "pto_before": total(pto["original"], "clean_reject"), "pto_after": total(pto["cyclic"], "clean_reject"),
         "pto_normal": total(pto["cyclic"], "measurements") - total(pto["cyclic"], "injected"),
+        "agent_caught": total(agent, "other_caught"), "agent_added": total(agent, "other"), "agent_scans": len(agent),
+        "rules_caught": total(rules, "other_caught"), "rules_added": total(rules, "other"),
     }
 
 
@@ -137,6 +145,17 @@ def cycles():
     for k in np.argsort(np.where(span >= np.median(span), spread, np.inf)):
         if novelty.check_shape(flat[k]) is not None:
             return voltage, flat[k], period
+
+
+@lru_cache(None)
+def agent_scan():
+    """(log current of the sample, its edges, sites, the agent's mark of each reading, the artifact added to it or None)."""
+    scan = agent_microscope.Scan(AGENT_SCAN)
+    (top, left), (bottom, right) = scan.coords.min(axis=0), scan.coords.max(axis=0)
+    spectra = scan.twin.full_spectra_for_scoring()
+    image = np.array([[scan.prop(spectra[r, c]) for c in range(left, right + 1)] for r in range(top, bottom + 1)])
+    marks = [scan.label(k) for k in range(len(scan.values))]
+    return image, (left - 0.5, right + 0.5, bottom + 0.5, top - 0.5), scan.state["sites"], marks, [kind for *_, kind in scan.twin.log]
 
 
 # ---------------------------------------------------------------------------------------------------- the pictures
@@ -414,6 +433,58 @@ def draw_scene7(on):
     return fig
 
 
+def draw_agent(on):
+    from matplotlib.patches import Rectangle
+
+    fig, page = video_tools.new_page()
+    n, first = numbers(), on["kinds"] * (1 - on["agent"])
+    if first:
+        heading(page, "Five kinds of false signal we did not plan for", first)
+        curve, voltage = low_curves()["typical"], afm()[2]
+        for i, kind in enumerate(regions_and_new_kinds.NEW_KINDS):
+            ax = fig.add_axes(place(80 + 360 * i, 330, 310, 360))
+            ax.plot(voltage, curve, color=MIDDLE, lw=4, ls=(0, (4, 2)), alpha=first)
+            ax.plot(voltage, regions_and_new_kinds.corrupt_new(curve, kind, np.random.default_rng(3)), color=RED, lw=5, alpha=first)
+            ax.set(xticks=[], yticks=[]); ax.spines[["top", "right"]].set_visible(False)
+            for side in ax.spines.values():
+                side.set_alpha(first)
+            page.text(235 + 360 * i, 250, kind.capitalize().replace("lost ", "lost\n"), fontsize=31, fontweight="bold", ha="center", va="center", alpha=first)
+        page.text(90, 850, f"In 400 scans, our fixed rules caught {n['other_caught'] / n['other_added']:.0%} of them", fontsize=44, fontweight="bold", va="center", alpha=first)
+        footnote(page, "Gray: the recorded curve. Red: the same curve with the false signal. Each chart has its own scale.", first)
+    a = on["agent"]
+    if a:
+        heading(page, "Claude, an AI agent, runs the scan", a)
+        page.text(90, 235, "It chooses each point, reads every curve\nand decides what to throw away.", fontsize=36, va="center", linespacing=1.35, alpha=a)
+        page.text(90, 400, "Caught, of the five kinds we did not plan for", fontsize=33, fontweight="bold", va="center", alpha=on["caught"])
+        for y, name, who, colour, moment in ((510, "AI agent", "agent", INK, "caught"), (690, "Our fixed rules", "rules", MIDDLE, "rules")):
+            caught, added, b = n[f"{who}_caught"], n[f"{who}_added"], on[moment]
+            page.text(90, y - 32, name, fontsize=29, va="center", alpha=b)
+            page.add_patch(Rectangle((90, y), 780, 86, fc=PALE, ec="none", alpha=b))
+            page.add_patch(Rectangle((90, y), 780 * caught / added * b, 86, fc=colour, ec="none", alpha=b))
+            page.text(900, y + 43, f"{caught} of {added}", fontsize=52, fontweight="bold", va="center", alpha=b)
+        page.text(90, 890, "The final map is not clearly better.", fontsize=31, va="center", alpha=on["rules"])
+        image, extent, sites, marks, _ = agent_scan()
+        ax = fig.add_axes(place(1330, 200, 520, 520))
+        ax.imshow(image, extent=extent, alpha=a, **MAP)
+        ax.set(xticks=[], yticks=[], xlim=extent[:2], ylim=extent[2:])
+        for side in ax.spines.values():
+            side.set_visible(False)
+        seen = round(on["scan"] * len(sites))
+        legend = {"normal": (1345, 775, "normal"), "artifact": (1345, 840, "artifact, thrown away"), "novelty": (1600, 775, "novelty")}
+        for level, (mark, (x, y, name)) in enumerate(legend.items()):
+            shape, colour = ("o", "white") if mark == "normal" else novelty.MARKS[mark]
+            look = dict(marker=shape, c=colour, s={"normal": 110, "artifact": 260, "novelty": 420}[mark], edgecolors=INK if mark == "normal" else "white",
+                        linewidths=1.5, alpha=a)
+            spots = [site for site, given in zip(sites[:seen], marks) if given == mark]
+            if spots:
+                ax.scatter([c for _, c in spots], [r for r, _ in spots], zorder=3 + (mark == "artifact") * 2 + level * 0.1, clip_on=False, **look)
+            page.scatter([x], [y], **look)
+            page.text(x + 32, y, name, fontsize=27, va="center", alpha=a)
+        page.text(1590, 160, "One of its scans", fontsize=31, fontweight="bold", ha="center", va="center", alpha=a)
+        footnote(page, f"{n['agent_scans']} new simulated scans of one recorded sample; the map shows scan {AGENT_SCAN}. Claude Sonnet 5.5.", a)
+    return fig
+
+
 def draw_closing(on):
     fig, page = video_tools.new_page(INK)
     a = on["words"]
@@ -491,6 +562,12 @@ SCENES = {
         "after": (95.0, 0.4)}),  # "to thirty-six"
     "closing": Scene(97.6, 104.9, draw_closing, {"words": (97.7, 0.4)}),  # "we want to test these checks"; 4 s after the voice
 }
+# Before the closing card, with its own recording. Seconds from the start of this scene; the voice begins at 0.5.
+FILMS = {**SCENES, "agent": Scene(0.0, 17.0, draw_agent, {
+    "kinds": (0.1, 0.4),  # "Our fixed rules often miss artifacts we didn't plan for"
+    "agent": (4.7, 0.4), "scan": (5.1, 4.3),  # "So we let Claude, an AI agent, run twenty-four new scans"
+    "caught": (10.1, 0.8),  # "It caught forty-one of forty-two of these artifacts"
+    "rules": (13.8, 0.8)})}  # "Our fixed rules caught eighteen of thirty-five"
 
 
 def joined():
@@ -504,7 +581,7 @@ def joined():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("path", type=Path); parser.add_argument("--only", choices=SCENES); parser.add_argument("--at", type=float)
+    parser.add_argument("path", type=Path); parser.add_argument("--only", choices=FILMS); parser.add_argument("--at", type=float)
     parser.add_argument("--joined", action="store_true"); parser.add_argument("--audio")
     args = parser.parse_args()
     if args.at is not None:
@@ -517,7 +594,8 @@ if __name__ == "__main__":
         first, last = SCENES["title"].start, SCENES["closing"].end
         video_tools.write_film(args.path, joined(), video_tools.voice(args.audio, first, last - first) if args.audio else None)
     else:
-        for name in [args.only] if args.only else SCENES:
-            scene = SCENES[name]
+        for name in [args.only] if args.only else FILMS:
+            scene = FILMS[name]
             video_tools.write_film(args.path / f"{name}.mp4", scene.frames(scene.end - scene.start + TAIL))
-            print(f"{name}.mp4: start it at {scene.start:g} s of the voice, cut at {scene.end:g} s")
+            print(f"{name}.mp4: " + (f"start it at {scene.start:g} s of the voice, cut at {scene.end:g} s" if name in SCENES
+                                     else f"{scene.end - scene.start:g} s, before closing.mp4"))

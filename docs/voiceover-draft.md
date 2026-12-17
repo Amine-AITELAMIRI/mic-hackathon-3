@@ -2,7 +2,7 @@
 
 [Two-page summary](summary-draft.pdf) · [Editable summary](summary-draft.md) · [Synthetic audio preview](voiceover-preview.m4a) · [README results](../README.md#challenge-314-novelty-or-artifact)
 
-_221 spoken words · 1 min 42 sec in the timed preview. Read the paragraphs only. Italics are on-screen captions._
+_257 spoken words. Read the paragraphs only. Italics are on-screen captions. The audio preview (1 min 42 sec) has everything except section 8, which we added on Dec 17._
 
 _Allow a beat between scenes. Aim for 130–140 words per minute._
 
@@ -44,6 +44,16 @@ At thirty percent loss, our adaptive check warned us in all eighty scans. The re
 
 ## 7. What changes when voltage cycles?
 
-On three other scans, comparing matching phases of each voltage cycle cut false rejections from six hundred twenty-four to thirty-six. Next, we want to test these checks on a real microscope.
+On three other scans, comparing matching phases of each voltage cycle cut false rejections from six hundred twenty-four to thirty-six.
 
 *Three PTO recordings  /  2,859 unmodified readings and 141 added artifacts*
+
+## 8. What if an AI agent decides?
+
+Our fixed rules often miss artifacts we didn’t plan for. So we let Claude, an AI agent, run twenty-four new scans. It caught forty-one of forty-two of these artifacts. Our fixed rules caught eighteen of thirty-five.
+
+*Five other kinds of artifact  /  24 new simulated scans  /  The final map is not clearly better*
+
+## 9. What is next?
+
+Next, we want to test these checks on a real microscope.

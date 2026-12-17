@@ -20,7 +20,7 @@ checks to the loop that tell these apart, and test them on the challenge's simul
 - **An AI agent instead of fixed rules:** in 24 new scans an agent (Claude Sonnet 5.5) operated the simulated microscope itself. It caught 41
   of 42 artifacts of the five other kinds, our rules 18 of 35, and it threw away no real reading. The map is not clearly better.
 
-[Two-page summary](docs/summary-draft.pdf) · [Films for the video](results/video) · [Valency MCP (Bond) log](docs/valency-log.md)
+[Video (2 min)](https://youtu.be/5uEEfLgv1oU) · [Two-page summary](docs/summary-draft.pdf) · [Films for the video](results/video) · [Valency MCP (Bond) log](docs/valency-log.md)
 
 **Jump to:** [Run it](#run-it) · [The four checks: results and limits](#challenge-314-novelty-or-artifact) ·
 [A tip that stays weak](#a-tip-that-stays-weak-notebook-sections-6-and-8) · [The AI agent](#an-ai-agent-at-the-microscope) ·
@@ -285,6 +285,8 @@ The first version of the checks (shape, surprise and neighbours) was written tha
   robust model ([docs/regions-and-new-kinds.md](docs/regions-and-new-kinds.md)), with Claude Code.
 - Dec 17 (En-Shuo Zhang): an AI agent operates the simulated microscope, against our fixed rules ([docs/agent.md](docs/agent.md)), with Claude Code.
   The agents are Claude Sonnet 5.5.
+- Dec 17 (En-Shuo Zhang): one more film for the video, the AI agent (`results/video/agent.mp4`), with Claude Code.
+- Dec 17 (Amine Ait Elamiri): the [video](https://youtu.be/5uEEfLgv1oU): the voice track and the editing.
 
 ## Appendix: the STEM starter project
 

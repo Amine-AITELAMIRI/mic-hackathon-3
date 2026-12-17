@@ -3,9 +3,9 @@
 The words are in [voiceover-draft.md](voiceover-draft.md). This page says what the viewer sees while they are spoken.
 The times are seconds of the audio preview ([voiceover-preview.m4a](voiceover-preview.m4a)).
 
-**Total: 1:48** (3 seconds of title, 1:42 of voice, 4 seconds of closing card). The form allows 2 to 3 minutes at most.
+**Total: about 2:07** (3 seconds of title, 1:42 of voice, about 17 seconds of AI agent, 4 seconds of closing card). The form allows 2 to 3 minutes at most.
 
-## The seven scenes
+## The scenes
 
 All the films are ready in `results/video/`: 1920 × 1080, 30 frames per second, no sound. Put each one at its "Start" second of the
 voice and cut to the next one at "Cut". Nothing moves at the end of a film, so a cut can be about a second later.
@@ -20,9 +20,11 @@ voice and cut to the next one at "Cut". Nothing moves at the end of a film, so a
 | `scene5.mp4` | 53.0 | 70.1 | The sample, the dark map from the four checks, then the two sites, the stop and the rebuilt map | "The neighbors agree, so it is called novelty" / "64 → 6.8 pA (11%)", "62 → 5.7 pA (9%)" / "Stopped at measurement 20" |
 | `scene6.mp4` | 70.1 | 86.6 | Two pairs of bars: 30% loss, then 90% loss | "80 of 80 scans: warned, 0.818 → 0.835" / "80 of 80 scans: stopped, 2.090 → 0.966" |
 | `scene7.mp4` | 86.6 | 97.6 | Three voltage cycles of one PTO curve slide on top of each other, then the numbers | "624 → 36 of 2,859" / "The map is no better than with no checks at all" |
+| `agent.mp4` | its own recording | about 17 s long | Five kinds of artifact we did not plan for, then one real scan of the agent point by point, then two bars | "41 of 42" / "18 of 35" / "The final map is not clearly better" |
 | `closing.mp4` | 97.6 | 104.9 | The three things we add, next step, code link, names, credits | "Asking the neighbors is a known idea. We add:" / "Next: test these checks on a real microscope" |
 
 The films come from `scripts/video_scenes.py` (scene 2: `scripts/video_scene2.py`). The script reads the numbers from `results/*.csv`.
+The agent scene was added on Dec 17, is not in the audio preview and has its own recording (section 8 of the voice-over).
 **If we record the voice again**, change the seconds in `SCENES` at the end of that script and run it again. To see everything
 together with a recording: `python scripts/video_scenes.py preview.mp4 --joined --audio docs/voiceover-preview.m4a`.
 

@@ -19,7 +19,7 @@ def words_at(name, second):
     """Every text the viewer can read at this second of the voice."""
     from matplotlib import pyplot, text
 
-    scene = video.SCENES[name]
+    scene = video.FILMS[name]
     fig = scene.draw(scene.progress(second))
     found = [w.get_text() for w in fig.findobj(text.Text) if w.get_visible() and (w.get_alpha() is None or w.get_alpha() > 0.5)]
     pyplot.close(fig)
@@ -39,6 +39,7 @@ def test_the_numbers_are_the_ones_in_the_voice_over():
     assert [round(n["error"][key], 3) for key in ((0.7, "local"), (0.7, "adaptive"), (0.1, "local"), (0.1, "adaptive"))] == [0.818, 0.835, 2.090, 0.966]
     assert n["warned"] == n["stopped"] == n["scans"] == 80
     assert (n["pto_before"], n["pto_after"], n["pto_normal"]) == (624, 36, 2859)
+    assert (n["agent_caught"], n["agent_added"], n["rules_caught"], n["rules_added"], n["agent_scans"]) == (41, 42, 18, 35, 24)
 
 
 def test_the_two_numbers_without_a_results_file_are_in_the_readme():
@@ -53,12 +54,13 @@ def test_the_scenes_follow_each_other_without_a_gap():
     parts.sort()
     assert all(before[1] == after[0] for before, after in zip(parts, parts[1:]))
     assert video_scene2.AUDIO_START + video_scene2.still_from() <= video.SCENES["scene3"].start
-    assert parts[-1][1] - parts[0][0] <= 120  # the form allows 2 to 3 minutes at most
+    agent = video.FILMS["agent"]  # goes in before the closing card, with its own recording
+    assert parts[-1][1] - parts[0][0] + agent.end - agent.start <= 150  # the form allows 2 to 3 minutes at most
 
 
-@pytest.mark.parametrize("name", video.SCENES)
+@pytest.mark.parametrize("name", video.FILMS)
 def test_every_scene_is_still_before_the_cut(name):
-    scene = video.SCENES[name]
+    scene = video.FILMS[name]
     assert all(scene.start <= at and at + lasts <= scene.end for at, lasts in scene.moments.values())
 
 
@@ -74,6 +76,8 @@ def test_every_scene_is_still_before_the_cut(name):
     ("scene5", "Stopped at measurement 20", 65.4, 69.2),
     ("scene6", "warned", 72.4, 75.7), ("scene6", "0.835", 77.5, 79.2), ("scene6", "stopped", 81.1, 84.0), ("scene6", "0.966", 81.4, 85.7),
     ("scene7", "624", 92.0, 94.5), ("scene7", "36", 94.0, 96.4), ("closing", "real microscope", 97.6, 98.6), ("closing", "We add", 97.6, 98.6),
+    ("agent", "did not plan for", 0.0, 4.0), ("agent", "Claude", 4.6, 9.4), ("agent", "41 of 42", 10.0, 13.1), ("agent", "18 of 35", 13.7, 16.3),
+    ("agent", "The final map is not clearly better", 13.7, 16.3), ("agent", "In 400 scans, our fixed rules caught 38%", 0.0, 4.0),
 ])
 def test_words_appear_with_their_sentence(name, words, early, late):
     assert words not in words_at(name, early)
@@ -82,7 +86,7 @@ def test_words_appear_with_their_sentence(name, words, early, late):
 
 def steady_moments():
     """Just before each change, and at the end: everything on screen has finished moving."""
-    for name, scene in video.SCENES.items():
+    for name, scene in video.FILMS.items():
         finished = {at + lasts for at, lasts in scene.moments.values()}
         for second in sorted(finished):
             if not any(at < second < at + lasts for at, lasts in scene.moments.values()):
@@ -93,7 +97,7 @@ def steady_moments():
 def test_text_is_large_enough_stays_on_the_page_and_never_overlaps(name, second):
     from matplotlib import pyplot, text
 
-    scene = video.SCENES[name]
+    scene = video.FILMS[name]
     fig = scene.draw(scene.progress(second))
     fig.canvas.draw()
     words = [w for w in fig.findobj(text.Text) if w.get_visible() and w.get_text().strip(" ?") and (w.get_alpha() is None or w.get_alpha() > 0.05)]
@@ -128,3 +132,13 @@ def test_the_voltage_cycles_shown_were_thrown_away_before_and_kept_now():
     assert novelty.check_shape(curve) is not None
     assert transfer.cyclic_check(voltage)(curve) is None
     assert len(curve) == 3 * period and np.allclose(voltage[:period], voltage[period:2 * period])
+
+
+def test_the_agent_scan_on_screen_is_a_saved_one_and_its_marks_are_right():
+    import agent_report
+
+    sites, marks, added = video.agent_scan()[2:]
+    assert video.AGENT_SCAN in agent_report.NEW and len(sites) == len(marks) == 50
+    assert [k for k, mark in enumerate(marks) if mark == "artifact"] == [k for k, kind in enumerate(added) if kind]
+    assert marks.count("artifact") == 6 and set(marks) == {"normal", "artifact", "novelty"}
+    assert "scan 28" in words_at("agent", 9.4)

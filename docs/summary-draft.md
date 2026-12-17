@@ -1,6 +1,6 @@
 # When a weak signal follows the tip in conductive AFM
 
-En-Shuo Zhang and Amine Ait Elamiri · University of Cincinnati · [Code](https://github.com/en-shuo-zhang/mic-hackathon-3)
+En-Shuo Zhang and Amine Ait Elamiri · University of Cincinnati · [Code](https://github.com/en-shuo-zhang/mic-hackathon-3) · [Video](https://youtu.be/5uEEfLgv1oU)
 
 In conductive AFM, a dark patch can signal an insulating region or a failing tip. Testing an odd reading with a nearby one is a known idea. We add three things: a check of each curve’s shape, a repeat reading before we reject a lone point, and return visits that reveal a weak tip. Our version of the closest earlier rule caught at most 21% of added artifacts. Our four checks caught 92%, mostly thanks to the shape check.
 
