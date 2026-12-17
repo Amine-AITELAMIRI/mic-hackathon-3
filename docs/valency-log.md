@@ -1,4 +1,4 @@
-# Valency MCP log
+# Valency MCP (Bond) log
 
 Write a row right after each search, while you still remember why you asked.
 The last column is the one that matters: if nothing changed, write "nothing".
@@ -23,6 +23,6 @@ The last column is the one that matters: if nothing changed, write "nothing".
 readings thrown away on conductive AFM curves. The single steps are not new: asking a neighbour (Ahmed et al.), measuring again
 (Cui et al.), quality control in the loop (Chowdhury et al.) and checking the tip (Rashidi and Wolkow) were all published before.
 
-The searches above were run by Claude Code through the Valency MCP. It also checked each claim against the paper's full text.
+The searches above were run by Claude Code through Valency's MCP server, Bond. It also checked each claim against the paper's full text.
 
 Open the paper and check the claim yourself before you cite it.

@@ -54,11 +54,11 @@ Adaptive visits caught 79 of 80 gradual 30% losses. On healthy scans they cost 4
 
 On three PTO recordings, comparing matching phases of each cycle cut false rejections from 624 to 36 of 2,859 unmodified readings. We caught 89 of 141 artifacts, up from 48. Map error was slightly higher with cycle checks (0.604) than without checks (0.599). [PTO tests](transfer.md)
 
-## How the literature informed our design
+## What our Valency MCP (Bond) searches changed
 
-Testing a surprising reading with a nearby one is not new. [Ahmed et al.](https://arxiv.org/abs/2112.00600) proposed it in 2021, and we found their paper after building our checks. We add the shape check, the repeat reading and the tip check. Our version of their rule caught 20–21% of our artifacts, but it did better than our checks on bad readings with a normal shape (27–41% against 17%). [Comparison](robustness.md)
+Testing a surprising reading with a nearby one is not new. [Ahmed et al.](https://arxiv.org/abs/2112.00600) proposed it in 2021. Bond found their paper after we had built our checks, so we tested their rule on our scans. We add the shape check, the repeat reading and the tip check. Our version of their rule caught 20–21% of our artifacts, but it did better than our checks on bad readings with a normal shape (27–41% against 17%). [Comparison](robustness.md)
 
-We had already planned to remeasure isolated points. Our Valency MCP search later led us to [Martinez-Cantin et al.](https://arxiv.org/abs/1712.04567), who reconsider outliers as their model improves. Their work supported our choice. [Jiang et al.](https://doi.org/10.3390/ma12030459) observed a weak state before tip failure. That finding motivated our reference visits. We chose the simulated loss levels.
+We also asked Bond whether our artifacts were realistic. It found [Jiang et al.](https://doi.org/10.3390/ma12030459), who observed a weak state before tip failure. That finding led to our reference visits; we chose the simulated loss levels. We had already planned to remeasure isolated points. [Martinez-Cantin et al.](https://arxiv.org/abs/1712.04567), also found with Bond, reconsider outliers as their model improves, which supported our choice. [All searches](valency-log.md)
 
 ## Data and contributions
 

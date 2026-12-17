@@ -20,11 +20,12 @@ checks to the loop that tell these apart, and test them on the challenge's simul
 - **An AI agent instead of fixed rules:** in 24 new scans an agent (Claude Sonnet 5.5) operated the simulated microscope itself. It caught 41
   of 42 artifacts of the five other kinds, our rules 18 of 35, and it threw away no real reading. The map is not clearly better.
 
-[Two-page summary](docs/summary-draft.pdf) · [Films for the video](results/video) · [Paper-search log](docs/valency-log.md)
+[Two-page summary](docs/summary-draft.pdf) · [Films for the video](results/video) · [Valency MCP (Bond) log](docs/valency-log.md)
 
 **Jump to:** [Run it](#run-it) · [The four checks: results and limits](#challenge-314-novelty-or-artifact) ·
 [A tip that stays weak](#a-tip-that-stays-weak-notebook-sections-6-and-8) · [The AI agent](#an-ai-agent-at-the-microscope) ·
-[Other data sets](#pto-data-sets-notebook-section-7) · [What we made before and during the event](#prepared-before-the-event)
+[Other data sets](#pto-data-sets-notebook-section-7) · [What Valency MCP changed](#how-valency-mcp-bond-changed-our-project) ·
+[What we made before and during the event](#prepared-before-the-event)
 
 ![True map, map with the four checks only, and map with visits to two earlier points](results/summary-maps.png)
 
@@ -213,6 +214,21 @@ of 48). The map does not get better: on 100 new seeds per scan its error is 0.60
 nothing to gain here: a perfect check that catches every added artifact gives 0.589, because an artifact changes the number we
 map much less than in conductive AFM ([details](docs/transfer.md#why-the-pto-map-does-not-get-better)).
 
+## How Valency MCP (Bond) changed our project
+
+We searched for papers with Valency's MCP server, Bond, from inside Claude Code: on Dec 15 for questions about our checks and the
+data, on Dec 16 to find out which of our ideas were already known. The [log](docs/valency-log.md) has 13 entries, each with the
+question, the paper and what we changed. These three changed the project most:
+
+| We asked | Bond found | We changed | What came out |
+| --- | --- | --- | --- |
+| Are our simulated artifacts realistic for conductive AFM? | [Jiang et al.](https://doi.org/10.3390/ma12030459): a worn tip can become weaker and stay weak | We simulated such a tip and added [visits to two earlier points](#a-tip-that-stays-weak-notebook-sections-6-and-8) | A 90% loss was noticed, and the scan stopped, in 80 of 80 scans. With the four checks only, the weak readings stay in the map |
+| Has anyone already checked an odd reading by measuring next to it? | [Ahmed et al.](https://arxiv.org/abs/2112.00600): yes, and it is the closest earlier rule we know | We say that asking the neighbours is not a new idea, and we ran our version of their rule [on the same 400 scans](docs/robustness.md) | It caught 20% to 21% of the added artifacts, our four checks 92%. On bad readings with a normal shape their rule did better |
+| Has anyone handled "novel or just noisy?" in an automated scan? | [Bulanadi et al.](https://arxiv.org/abs/2508.20254): they compared novelty scores; the isolation forest is one they kept | We [compared our checks with an isolation forest](docs/isolation-forest.md) | With our own shape numbers it caught more artifacts (98%), but it threw away 359 real readings where our checks threw away 3 |
+
+Other searches found the missing source of the STEM data, showed a limit we had not written down (a repeated voltage sweep can change
+some samples), or supported a choice we had already made. Several changed nothing, and the log says so.
+
 ## What is in here
 
 | Path | What it does |
@@ -252,7 +268,7 @@ The first version of the checks (shape, surprise and neighbours) was written tha
 - Dec 15 (En-Shuo Zhang): the comparison with an isolation forest ([docs/isolation-forest.md](docs/isolation-forest.md)), with Claude Code.
 - Dec 15 (En-Shuo Zhang): the comparison with simpler methods and with another voltage range
   ([docs/simpler-methods.md](docs/simpler-methods.md)), and this README's new order, with Claude Code.
-- Dec 15 (En-Shuo Zhang): paper searches through the Valency MCP, run by Claude Code
+- Dec 15 (En-Shuo Zhang): paper searches through Valency MCP (Bond), run by Claude Code
   ([docs/valency-log.md](docs/valency-log.md) says what each one changed).
 - Dec 15 (En-Shuo Zhang): the pictures of the video (`results/video/`, made by `scripts/video_scenes.py` and
   `scripts/video_scene2.py`; the plan is in [docs/video-script.md](docs/video-script.md)), with Claude Code.
